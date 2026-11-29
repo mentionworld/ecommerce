@@ -6,12 +6,13 @@ import { setCart } from "@/store/slices/cartSlice"
 import { TProduct } from "@/types"
 import { Check, Loader2, ShoppingCart, X } from "lucide-react"
 import Link from "next/link"
+import dynamic from "next/dynamic"
 import { useState, useSyncExternalStore } from "react"
-import LoginForm from "@/components/ui/LoginForm"
 
 const subscribeToHydration = () => () => {}
 const getHydrationSnapshot = () => true
 const getServerHydrationSnapshot = () => false
+const LoginForm = dynamic(() => import("@/components/ui/LoginForm"))
 
 
 type TProps = {
@@ -93,7 +94,14 @@ export default function AddToCartButton({ product, quantity = 1 }: TProps) {
             {error && <p className="text-sm text-error">{error}</p>}
 
             {isLoginOpen && (
-                <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 px-4">
+                <div
+                    className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 px-4"
+                    onClick={(event) => {
+                        if (event.target === event.currentTarget) {
+                            setIsLoginOpen(false)
+                        }
+                    }}
+                >
                     <section
                         role="dialog"
                         aria-modal="true"

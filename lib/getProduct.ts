@@ -1,8 +1,9 @@
 import { connectDB } from "@/lib/db";
 import Product from "@/models/Product.model";
 import { TProduct } from "@/types";
+import { cache } from "react";
 
-export async function getProduct(slug: string): Promise<TProduct | null> {
+export const getProduct = cache(async (slug: string): Promise<TProduct | null> => {
     await connectDB();
 
     const product = await Product.findOne({
@@ -15,4 +16,4 @@ export async function getProduct(slug: string): Promise<TProduct | null> {
     }
 
     return JSON.parse(JSON.stringify(product)) as TProduct;
-}
+});

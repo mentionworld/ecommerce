@@ -8,7 +8,7 @@ import { LayoutDashboard, LogOut, User } from 'lucide-react'
 import { clearUser } from "@/store/slices/authSlice";
 import { clearCart } from "@/store/slices/cartSlice";
 import MiniCart from "../cart/MiniCart";
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 export default function Navbar() {
 
@@ -20,6 +20,21 @@ export default function Navbar() {
     const isLoading = useAppSelector(selectAuthLoading)
     const isAdmin = user?.role == 'admin' || user?.role == 'superadmin';
     const [logoutError, setLogoutError] = useState<string | null>(null)
+    const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false)
+    const accountMenuRef = useRef<HTMLDivElement>(null)
+
+    useEffect(() => {
+        if (!isAccountMenuOpen) return
+
+        const handleOutsidePointerDown = (event: PointerEvent) => {
+            if (event.target instanceof Node && !accountMenuRef.current?.contains(event.target)) {
+                setIsAccountMenuOpen(false)
+            }
+        }
+
+        document.addEventListener("pointerdown", handleOutsidePointerDown)
+        return () => document.removeEventListener("pointerdown", handleOutsidePointerDown)
+    }, [isAccountMenuOpen])
 
 
     const handleLogout = async () => {
@@ -95,19 +110,38 @@ export default function Navbar() {
 
                                 </div>
                             ) : (
-                                <div className="flex items-center gap-4">
-                                    <Link
-                                        href="/login"
-                                        className="text-muted text-sm font-medium hover:text-primary transition-colors"
+                                <div ref={accountMenuRef} className="relative">
+                                    <button
+                                        type="button"
+                                        aria-label="Account"
+                                        aria-expanded={isAccountMenuOpen}
+                                        aria-controls="guest-account-menu"
+                                        onClick={() => setIsAccountMenuOpen((isOpen) => !isOpen)}
+                                        className="flex items-center justify-center rounded-full p-2 text-muted hover:bg-bg hover:text-primary transition-colors"
                                     >
-                                        Login
-                                    </Link>
-                                    <Link
-                                        href="/register"
-                                        className="bg-primary text-white text-sm font-semibold
-                      px-4 py-2 rounded-lg hover:bg-primary-dark transition-colors">
-                                        Register
-                                    </Link>
+                                        <User size={20} />
+                                    </button>
+                                    {isAccountMenuOpen && (
+                                        <div
+                                            id="guest-account-menu"
+                                            className="absolute right-0 top-full mt-2 flex w-40 flex-col rounded-xl border border-border bg-surface p-2 shadow-lg"
+                                        >
+                                            <Link
+                                                href="/login"
+                                                onClick={() => setIsAccountMenuOpen(false)}
+                                                className="rounded-lg px-3 py-2 text-sm text-text hover:bg-bg"
+                                            >
+                                                Login
+                                            </Link>
+                                            <Link
+                                                href="/register"
+                                                onClick={() => setIsAccountMenuOpen(false)}
+                                                className="rounded-lg px-3 py-2 text-sm text-text hover:bg-bg"
+                                            >
+                                                Register
+                                            </Link>
+                                        </div>
+                                    )}
                                 </div>
                             )}
                         </>
