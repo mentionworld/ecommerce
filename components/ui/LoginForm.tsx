@@ -8,7 +8,11 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useAppDispatch } from "@/store/hook"
 import { setUser } from "@/store/slices/authSlice"
 
-export default function LoginForm() {
+type TProps = {
+    onSuccess?: () => void
+}
+
+export default function LoginForm({ onSuccess }: TProps) {
 
     const searchParams = useSearchParams()
 
@@ -47,7 +51,11 @@ export default function LoginForm() {
                     ? `${target.pathname}${target.search}${target.hash}`
                     : '/'
                 dispatch(setUser(result.user))
-                router.replace(destination)
+                if (onSuccess) {
+                    onSuccess()
+                } else {
+                    router.replace(destination)
+                }
             }
 
         } catch (err) {
